@@ -1,0 +1,303 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="progress-page">
+
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">EXERCISE ANALYTICS</p>
+            <h1>Strength Progress</h1>
+            <p class="subtitle">
+                Understand your exercise performance
+                across completed workouts.
+            </p>
+        </div>
+    </div>
+
+    {% if selected_exercise %}
+
+        <form method="get"
+              class="progress-filter-form">
+
+            <label for="progress-exercise">
+                Select Exercise
+            </label>
+
+            <div class="progress-filter-controls">
+                <select id="progress-exercise"
+                        name="exercise">
+
+                    {% for exercise in exercises %}
+
+                        <option
+                            value="{{ exercise.pk }}"
+                            {% if selected_exercise.pk == exercise.pk %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ exercise.name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit"
+                        class="filter-button">
+                    View Progress
+                </button>
+            </div>
+
+        </form>
+
+        {% if progress.completed_sessions %}
+
+            <div class="dashboard-metrics">
+
+                <article class="dashboard-metric">
+                    <span class="metric-label">
+                        Completed Sessions
+                    </span>
+                    <strong class="metric-value">
+                        {{ progress.completed_sessions }}
+                    </strong>
+                    <span class="metric-caption">
+                        Containing this exercise
+                    </span>
+                </article>
+
+                <article class="dashboard-metric">
+                    <span class="metric-label">
+                        Lifetime Volume
+                    </span>
+                    <strong class="metric-value">
+                        {{ progress.all_time_volume|floatformat:2 }}
+                        kg
+                    </strong>
+                    <span class="metric-caption">
+                        Working-set external load
+                    </span>
+                </article>
+
+                <article class="dashboard-metric">
+                    <span class="metric-label">
+                        Best Estimated 1RM
+                    </span>
+
+                    <strong class="metric-value">
+                        {% if progress.best_e1rm %}
+                            {{ progress.best_e1rm }} kg
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+
+                    <span class="metric-caption">
+                        All-time best estimate
+                    </span>
+                </article>
+
+                <article class="dashboard-metric">
+                    <span class="metric-label">
+                        Latest e1RM Change
+                    </span>
+
+                    <strong class="metric-value">
+                        {% if progress.change_label %}
+                            {{ progress.change_label }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+
+                    <span class="metric-caption">
+                        Versus previous eligible session
+                    </span>
+                </article>
+
+            </div>
+
+            <div class="progress-charts">
+
+                <article class="dashboard-chart-card">
+                    <h2>Session Training Volume</h2>
+
+                    <p class="subtitle">
+                        Last 12 completed sessions
+                        for this exercise.
+                    </p>
+
+                    <div class="chart-canvas-wrap">
+                        <canvas
+                            id="progressVolumeChart"
+                            role="img"
+                            aria-label="Exercise session volume chart"
+                        ></canvas>
+                    </div>
+                </article>
+
+                <article class="dashboard-chart-card">
+                    <h2>Estimated 1RM Trend</h2>
+
+                    <p class="subtitle">
+                        Estimated maximum strength
+                        per completed session.
+                    </p>
+
+                    <div class="chart-canvas-wrap">
+                        <canvas
+                            id="progressStrengthChart"
+                            role="img"
+                            aria-label="Exercise strength progression chart"
+                        ></canvas>
+                    </div>
+
+                    <p class="subtitle">
+                        Sessions without a valid
+                        estimate are shown as gaps.
+                    </p>
+                </article>
+
+            </div>
+
+            <p id="progress-charts-error"
+               class="chart-error"
+               role="alert"
+               hidden>
+                Charts could not load.
+                Check your connection and refresh.
+            </p>
+
+            <section class="progress-history">
+
+                <h2>Exercise Session History</h2>
+
+                <p class="subtitle">
+                    The 12 most recent completed sessions,
+                    newest first.
+                </p>
+
+                <div class="progress-table-wrap">
+
+                    <table class="progress-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Workout</th>
+                                <th>Sets</th>
+                                <th>Reps</th>
+                                <th>Volume</th>
+                                <th>Top Weight</th>
+                                <th>Best e1RM</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in progress.history %}
+
+                                <tr>
+                                    <td>
+                                        {{ item.completed_at|date:"M j, Y" }}
+                                    </td>
+
+                                    <td>
+                                        <a href="{% url 'session_detail' item.session_id %}">
+                                            {{ item.title }}
+                                        </a>
+                                    </td>
+
+                                    <td>{{ item.set_count }}</td>
+                                    <td>{{ item.total_reps }}</td>
+
+                                    <td>
+                                        {{ item.volume|floatformat:2 }}
+                                        kg
+                                    </td>
+
+                                    <td>
+                                        {% if item.top_weight %}
+                                            {{ item.top_weight }} kg
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if item.best_e1rm %}
+                                            {{ item.best_e1rm }} kg
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>No completed exercise history</h2>
+
+                <p>
+                    Log working sets for this exercise
+                    and finish the workout to see
+                    your progress here.
+                </p>
+
+                <a href="{% url 'session_create' %}"
+                   class="action-link">
+                    Start Workout
+                </a>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>Your exercise library is empty</h2>
+
+            <p>
+                Add an exercise before tracking
+                its progress.
+            </p>
+
+            <a href="{% url 'exercise_create' %}"
+               class="action-link">
+                Add Exercise
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% if progress.completed_sessions %}
+
+    {{ progress.volume_chart|json_script:"progress-volume-data" }}
+    {{ progress.strength_chart|json_script:"progress-strength-data" }}
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+        defer
+    ></script>
+
+    <script
+        src="{% static 'js/progress_charts.js' %}"
+        defer
+    ></script>
+
+{% endif %}
+
+{% endblock %}

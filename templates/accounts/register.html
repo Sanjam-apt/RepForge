@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-card">
+    <p class="eyebrow">START YOUR JOURNEY</p>
+    <h1>Create account</h1>
+    <p class="subtitle">
+        Create your RepForge account to start
+        tracking your strength.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="primary-button">
+            Create Account
+        </button>
+    </form>
+
+    <p class="auth-footer">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+</section>
+
+{% endblock %}

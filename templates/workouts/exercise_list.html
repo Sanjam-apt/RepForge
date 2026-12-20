@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR MOVEMENTS</p>
+        <h1>Exercise Library</h1>
+        <p class="subtitle">
+            Manage your personal exercise collection.
+        </p>
+    </div>
+
+    <a href="{% url 'exercise_create' %}"
+       class="action-link">
+        + Add Exercise
+    </a>
+</section>
+
+<form method="get" class="filter-bar">
+
+    <input
+        type="search"
+        name="q"
+        placeholder="Search exercises..."
+        value="{{ search_query }}"
+    >
+
+    <select name="muscle_group">
+        <option value="">All muscle groups</option>
+
+        {% for value, label in muscle_groups %}
+            <option value="{{ value }}"
+                {% if selected_muscle == value %}
+                    selected
+                {% endif %}
+            >
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="equipment">
+        <option value="">All equipment</option>
+
+        {% for value, label in equipment_choices %}
+            <option value="{{ value }}"
+                {% if selected_equipment == value %}
+                    selected
+                {% endif %}
+            >
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="filter-button">
+        Filter
+    </button>
+
+    <a href="{% url 'exercise_list' %}"
+       class="clear-link">
+        Clear
+    </a>
+
+</form>
+
+<div class="exercise-grid">
+
+    {% for exercise in exercises %}
+
+        <article class="exercise-card">
+            <div class="exercise-icon">◆</div>
+
+            <h2>{{ exercise.name }}</h2>
+
+            <p class="exercise-meta">
+                {{ exercise.get_muscle_group_display }}
+                ·
+                {{ exercise.get_equipment_display }}
+            </p>
+
+            {% if exercise.notes %}
+                <p class="exercise-notes">
+                    {{ exercise.notes|truncatechars:120 }}
+                </p>
+            {% endif %}
+
+<div class="exercise-actions">
+    <a href="{% url 'exercise_edit' exercise.pk %}"
+       class="edit-link">
+        Edit
+    </a>
+
+    <a href="{% url 'exercise_delete' exercise.pk %}"
+       class="delete-link">
+        Delete
+    </a>
+</div>
+
+
+        </article>
+        
+
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h2>No exercises found</h2>
+            <p>
+                Add an exercise or change your filters.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

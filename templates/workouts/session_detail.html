@@ -1,0 +1,334 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="workout-detail">
+
+    <p class="eyebrow">WORKOUT SESSION</p>
+
+    <div class="session-card-top">
+        <h1>{{ session.title }}</h1>
+
+        {% if session.completed_at %}
+            <span class="status-finished">
+                Completed
+            </span>
+        {% else %}
+            <span class="status-active">
+                In Progress
+            </span>
+        {% endif %}
+    </div>
+
+    <p class="subtitle">
+        Started:
+        {{ session.started_at|date:"M j, Y, g:i A" }}
+    </p>
+
+    {% if session.completed_at %}
+
+        <p class="subtitle">
+            Finished:
+            {{ session.completed_at|date:"M j, Y, g:i A" }}
+        </p>
+
+        <div class="workout-stats">
+
+            <div class="workout-stat">
+                <span>Duration</span>
+                <strong>{{ duration_label }}</strong>
+            </div>
+
+            <div class="workout-stat">
+                <span>Sets Logged</span>
+                <strong>{{ set_count }}</strong>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    {% if session.notes %}
+        <p class="subtitle">{{ session.notes }}</p>
+    {% endif %}
+
+    {% if not session.completed_at %}
+
+        <div class="log-set-card">
+
+            <h2>Log New Set</h2>
+
+            <form
+                method="post"
+                action="{% url 'set_create' session.pk %}"
+                class="set-form"
+            >
+                {% csrf_token %}
+
+                {{ set_form.as_p }}
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+                    + Save Set
+                </button>
+            </form>
+
+            <p class="subtitle">
+                Need another movement?
+                <a href="{% url 'exercise_create' %}">
+                    Add an exercise
+                </a>
+            </p>
+
+        </div>
+
+    {% endif %}
+
+<section class="analytics-overview">
+
+    <h2>Workout Analytics</h2>
+
+    <div class="workout-stats">
+
+        <div class="workout-stat">
+            <span>Working Volume</span>
+            <strong>{{ training_volume }} kg</strong>
+        </div>
+
+        <div class="workout-stat">
+            <span>Working Sets</span>
+            <strong>{{ working_set_count }}</strong>
+        </div>
+
+    </div>
+
+    {% if best_estimates %}
+
+        <div class="estimated-rm-section">
+
+            <h3>Best Estimated 1RM</h3>
+
+            <p class="subtitle">
+                Highest estimate for each exercise
+                in this workout.
+            </p>
+
+            {% for result in best_estimates %}
+
+                <div class="estimated-rm-row">
+
+                    <span>
+                        {{ result.exercise_name }}
+                    </span>
+
+                    <strong>
+                        {{ result.estimated_1rm }} kg
+                    </strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<section class="progression-section">
+
+    <h2>Progressive Overload</h2>
+
+    <p class="subtitle">
+        Compare each exercise with your most recent
+        eligible completed workout.
+    </p>
+
+    {% for comparison in progress_comparisons %}
+
+        <article class="progression-card">
+
+            <h3>{{ comparison.exercise_name }}</h3>
+
+            {% if comparison.previous_session %}
+
+                <p class="subtitle">
+                    Compared with:
+                    {{ comparison.previous_session.title }}
+                    —
+                    {{ comparison.previous_session.completed_at|date:"M j, Y" }}
+                </p>
+
+                <div class="progression-table-wrap">
+
+                    <table class="progression-table">
+
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Previous</th>
+                                <th>Current</th>
+                                <th>Change</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in comparison.rows %}
+
+                                <tr>
+                                    <td>{{ row.label }}</td>
+                                    <td>{{ row.previous }}</td>
+                                    <td>{{ row.current }}</td>
+
+                                    <td class="change-{{ row.trend }}">
+                                        {{ row.change }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="subtitle">
+                    No earlier completed workout
+                    found for this exercise.
+                </p>
+
+                <p class="first-workout-label">
+                    First recorded comparison baseline
+                </p>
+
+            {% endif %}
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <p>
+                Log a working set to start
+                tracking your exercise progression.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</section>
+
+
+    <div class="logged-sets">
+
+        <h2>Logged Sets</h2>
+
+        {% for workout_set in workout_sets %}
+
+            <div class="logged-set-row">
+
+                <div>
+                    <strong>
+                        {{ workout_set.exercise.name }}
+                    </strong>
+
+                    <p class="subtitle">
+                        Set {{ workout_set.set_number }}
+
+                        {% if workout_set.is_warmup %}
+                            · Warm-up
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="set-values">
+                    <strong>
+                        {{ workout_set.weight_kg }} kg
+                    </strong>
+
+                    <span>
+                        {{ workout_set.reps }} reps
+                    </span>
+                </div>
+
+                {% if not session.completed_at %}
+
+                    <div class="set-actions">
+
+                        <a
+                            href="{% url 'set_edit' session.pk workout_set.pk %}"
+                            class="set-edit-button"
+                        >
+                            Edit
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'set_delete' session.pk workout_set.pk %}"
+                            onsubmit="return confirm('Delete this set?');"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="set-delete-button"
+                            >
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h3>No sets logged yet</h3>
+                <p>
+                    There are no sets in this workout.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if not session.completed_at %}
+
+        <form
+            method="post"
+            action="{% url 'session_finish' session.pk %}"
+            onsubmit="return confirm('Finish this workout? You will not be able to change its sets afterward.');"
+            class="finish-workout-form"
+        >
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="finish-workout-button"
+            >
+                Finish Workout
+            </button>
+        </form>
+
+    {% endif %}
+
+    <p class="auth-footer">
+        <a href="{% url 'session_list' %}">
+            Back to Workouts
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-card">
+
+    <p class="eyebrow">TIME TO TRAIN</p>
+
+    <h1>Start Workout</h1>
+
+    <p class="subtitle">
+        Give your workout a name and
+        start your training session.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button
+            type="submit"
+            class="primary-button"
+        >
+            Start Workout
+        </button>
+    </form>
+
+    <p class="auth-footer">
+        <a href="{% url 'session_list' %}">
+            Back to Workouts
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

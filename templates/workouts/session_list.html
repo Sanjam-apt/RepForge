@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR TRAINING</p>
+        <h1>Workout History</h1>
+        <p class="subtitle">
+            Review your training sessions.
+        </p>
+    </div>
+
+    <a
+        href="{% url 'session_create' %}"
+        class="action-link"
+    >
+        + Start Workout
+    </a>
+</section>
+
+<section class="history-section">
+
+    <h2>In Progress</h2>
+
+    <div class="session-grid">
+
+        {% for session in active_sessions %}
+
+            <article class="session-card">
+
+                <div class="session-card-top">
+                    <h2>{{ session.title }}</h2>
+
+                    <span class="status-active">
+                        In Progress
+                    </span>
+                </div>
+
+                <p class="subtitle">
+                    {{ session.started_at|date:"M j, Y, g:i A" }}
+                </p>
+
+                <p class="subtitle">
+                    {{ session.set_count }} sets logged
+                </p>
+
+                <a
+                    href="{% url 'session_detail' session.pk %}"
+                    class="session-view-link"
+                >
+                    Continue Workout
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h3>No active workouts</h3>
+                <p>
+                    Start a workout to begin logging sets.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section class="history-section">
+
+    <h2>Completed Workouts</h2>
+
+    <div class="session-grid">
+
+        {% for session in completed_sessions %}
+
+            <article class="session-card">
+
+                <div class="session-card-top">
+                    <h2>{{ session.title }}</h2>
+
+                    <span class="status-finished">
+                        Completed
+                    </span>
+                </div>
+
+                <p class="subtitle">
+                    {{ session.started_at|date:"M j, Y, g:i A" }}
+                </p>
+
+                <div class="history-stats">
+
+                    <span>
+                        {{ session.duration_label }}
+                    </span>
+
+                    <span>
+                        {{ session.set_count }} sets
+                    </span>
+
+                </div>
+
+                <a
+                    href="{% url 'session_detail' session.pk %}"
+                    class="session-view-link"
+                >
+                    View Summary
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h3>No completed workouts</h3>
+                <p>
+                    Your completed sessions will appear here.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

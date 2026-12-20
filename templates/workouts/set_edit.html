@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-card">
+
+    <p class="eyebrow">
+        WORKOUT SET MANAGEMENT
+    </p>
+
+    <h1>Edit Set</h1>
+
+    <p class="subtitle">
+        {{ session.title }}
+    </p>
+
+    <div class="set-edit-info">
+        <h2>{{ workout_set.exercise.name }}</h2>
+
+        <p class="subtitle">
+            Set {{ workout_set.set_number }}
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button
+            type="submit"
+            class="primary-button"
+        >
+            Save Changes
+        </button>
+    </form>
+
+    <p class="auth-footer">
+        <a href="{% url 'session_detail' session.pk %}">
+            Cancel and Return to Workout
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

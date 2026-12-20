@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-card">
+
+    <p class="eyebrow">EXERCISE MANAGEMENT</p>
+
+    <h1>Delete Exercise</h1>
+
+    <p class="subtitle">
+        Are you sure you want to delete
+        <strong>{{ exercise.name }}</strong>?
+    </p>
+
+    {% if error %}
+        <p class="error-message">
+            {{ error }}
+        </p>
+    {% else %}
+        <p class="subtitle">
+            This action cannot be undone.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="danger-button"
+            >
+                Yes, Delete Exercise
+            </button>
+        </form>
+    {% endif %}
+
+    <p class="auth-footer">
+        <a href="{% url 'exercise_list' %}">
+            Cancel and Go Back
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

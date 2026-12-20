@@ -1,0 +1,355 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <h2>Training Analytics</h2>
+    </div>
+
+    <div class="dashboard-charts">
+
+        <article class="dashboard-chart-card">
+
+            <h3>Weekly Training Volume</h3>
+
+            <p class="subtitle">
+                Working-set volume over the last
+                eight calendar weeks.
+            </p>
+
+            <div class="chart-canvas-wrap">
+                <canvas
+                    id="weeklyVolumeChart"
+                    role="img"
+                    aria-label="Weekly training volume bar chart"
+                ></canvas>
+            </div>
+
+        </article>
+
+        <article class="dashboard-chart-card">
+
+            <h3>Strength Progression</h3>
+
+            {% if exercises %}
+
+                <form method="get"
+                      class="chart-filter-form">
+
+                    <label for="exercise-select">
+                        Select exercise
+                    </label>
+
+                    <select
+                        id="exercise-select"
+                        name="exercise"
+                    >
+                        {% for exercise in exercises %}
+
+                            <option
+                                value="{{ exercise.pk }}"
+                                {% if selected_exercise.pk == exercise.pk %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ exercise.name }}
+                            </option>
+
+                        {% endfor %}
+                    </select>
+
+                    <button
+                        type="submit"
+                        class="filter-button"
+                    >
+                        View Progress
+                    </button>
+
+                </form>
+
+                {% if strength_chart.values %}
+
+                    <p class="subtitle">
+                        Best estimated 1RM per
+                        completed workout (kg).
+                    </p>
+
+                    <div class="chart-canvas-wrap">
+                        <canvas
+                            id="strengthChart"
+                            role="img"
+                            aria-label="Estimated one-rep max progression line chart"
+                        ></canvas>
+                    </div>
+
+                {% else %}
+
+                    <p class="chart-empty-message">
+                        No eligible completed sets
+                        for this exercise yet.
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="chart-empty-message">
+                    Add an exercise to start
+                    tracking strength progression.
+                </p>
+
+                <a href="{% url 'exercise_create' %}">
+                    Add Exercise
+                </a>
+
+            {% endif %}
+
+        </article>
+
+    </div>
+
+    <p id="charts-load-error"
+       class="chart-error"
+       role="alert"
+       hidden>
+        Charts could not load. Check your
+        internet connection and refresh.
+    </p>
+
+</section>
+
+<section class="dashboard">
+
+    <div class="dashboard-heading">
+
+        <div>
+            <p class="eyebrow">TRAINING OVERVIEW</p>
+
+            <h1>Welcome, {{ user.username }}!</h1>
+
+            <p class="subtitle">
+                Track your consistency.
+                Build your strength.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'session_create' %}"
+            class="action-link"
+        >
+            + Start Workout
+        </a>
+
+    </div>
+
+    <p class="dashboard-period">
+        Weekly summary:
+        {{ week_start|date:"M j" }}
+        –
+        {{ week_end|date:"M j, Y" }}
+    </p>
+
+    <div class="dashboard-metrics">
+
+        <article class="dashboard-metric">
+            <span class="metric-label">
+                Workouts Completed
+            </span>
+
+            <strong class="metric-value">
+                {{ weekly_workout_count }}
+            </strong>
+
+            <span class="metric-caption">
+                This week
+            </span>
+        </article>
+
+        <article class="dashboard-metric">
+            <span class="metric-label">
+                Working Sets
+            </span>
+
+            <strong class="metric-value">
+                {{ weekly_working_sets }}
+            </strong>
+
+            <span class="metric-caption">
+                Excludes warm-ups
+            </span>
+        </article>
+
+        <article class="dashboard-metric">
+            <span class="metric-label">
+                Training Volume
+            </span>
+
+            <strong class="metric-value">
+                {{ weekly_volume|floatformat:2 }} kg
+            </strong>
+
+            <span class="metric-caption">
+                Working-set volume load
+            </span>
+        </article>
+
+        <article class="dashboard-metric">
+            <span class="metric-label">
+                Training Time
+            </span>
+
+            <strong class="metric-value">
+                {{ weekly_duration }}
+            </strong>
+
+            <span class="metric-caption">
+                Completed workouts
+            </span>
+        </article>
+
+    </div>
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-heading">
+            <h2>Continue Training</h2>
+        </div>
+
+        <div class="dashboard-session-list">
+
+            {% for session in active_sessions %}
+
+                <article class="dashboard-session">
+
+                    <div>
+                        <h3>{{ session.title }}</h3>
+
+                        <p class="subtitle">
+                            {{ session.set_count }} sets logged
+                        </p>
+                    </div>
+
+                    <a
+                        href="{% url 'session_detail' session.pk %}"
+                        class="session-view-link"
+                    >
+                        Continue
+                    </a>
+
+                </article>
+
+            {% empty %}
+
+                <div class="dashboard-empty">
+                    <p>
+                        No active workouts.
+                        Start a session when you're ready.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-heading">
+
+            <h2>Recent Workouts</h2>
+
+            <a href="{% url 'session_list' %}">
+                View History
+            </a>
+
+        </div>
+
+        <div class="dashboard-session-list">
+
+            {% for session in recent_sessions %}
+
+                <article class="dashboard-session">
+
+                    <div>
+                        <h3>{{ session.title }}</h3>
+
+                        <p class="subtitle">
+                            {{ session.completed_at|date:"M j, Y" }}
+                            ·
+                            {{ session.set_count }} sets
+                        </p>
+                    </div>
+
+                    <a
+                        href="{% url 'session_detail' session.pk %}"
+                        class="session-view-link"
+                    >
+                        View
+                    </a>
+
+                </article>
+
+            {% empty %}
+
+                <div class="dashboard-empty">
+                    <p>
+                        No completed workouts yet.
+                        Finish a workout to see it here.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-heading">
+            <h2>Your Achievements</h2>
+        </div>
+
+        <div class="dashboard-cta">
+
+            <div>
+                <h3>Review your personal records</h3>
+
+                <p class="subtitle">
+                    See your heaviest lifts and
+                    best estimated one-rep maxes.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'record_list' %}"
+                class="action-link"
+            >
+                View Records
+            </a>
+
+        </div>
+
+    </section>
+
+</section>
+
+
+{{ weekly_chart|json_script:"weekly-volume-data" }}
+{{ strength_chart|json_script:"strength-data" }}
+
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+    defer
+></script>
+
+<script
+    src="{% static 'js/dashboard_charts.js' %}"
+    defer
+></script>
+
+{% endblock %}

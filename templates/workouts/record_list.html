@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR ALL-TIME BESTS</p>
+
+        <h1>Personal Records</h1>
+
+        <p class="subtitle">
+            Your best achievements from
+            completed workouts.
+        </p>
+    </div>
+</section>
+
+<div class="record-grid">
+
+    {% for record in records %}
+
+        <article class="record-card">
+
+            <div class="record-heading">
+                <h2>{{ record.exercise_name }}</h2>
+                <span class="record-icon">★</span>
+            </div>
+
+            <div class="record-metrics">
+
+                {% for metric in record.metrics %}
+
+                    <div class="record-metric">
+
+                        <p class="record-label">
+                            {{ metric.label }}
+                        </p>
+
+                        {% if metric.entry %}
+
+                            <strong class="record-value">
+
+                                {% if metric.unit == "kg" %}
+
+                                    {{ metric.entry.value|floatformat:2 }}
+                                    kg
+
+                                {% else %}
+
+                                    {{ metric.entry.value }}
+                                    reps
+
+                                {% endif %}
+
+                            </strong>
+
+                            <p class="record-date">
+                                {{ metric.entry.completed_at|date:"M j, Y" }}
+                            </p>
+
+                            <p class="record-source">
+                                From
+                                {{ metric.entry.weight_kg }} kg
+                                ×
+                                {{ metric.entry.reps }} reps
+                            </p>
+
+                            <a
+                                href="{% url 'session_detail' metric.entry.session_id %}"
+                                class="record-workout-link"
+                            >
+                                View workout
+                            </a>
+
+                        {% else %}
+
+                            <strong class="record-unavailable">
+                                N/A
+                            </strong>
+
+                            <p class="record-source">
+                                No eligible weighted set
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h2>No personal records yet</h2>
+
+            <p>
+                Complete a workout with working
+                sets to establish your records.
+            </p>
+
+            <a
+                href="{% url 'session_create' %}"
+                class="action-link"
+            >
+                Start Workout
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

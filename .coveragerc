@@ -1,0 +1,15 @@
+
+[run]
+source =
+    accounts
+    workouts
+
+omit =
+    */migrations/*
+    */test_*.py
+    */tests.py
+
+[report]
+show_missing = True
+skip_empty = True
+precision = 1
